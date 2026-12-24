@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your Christmas quest</title>
+<meta name="claude:search" content="A small Christmas game. Catch falling gifts, match festive cards and answer a quick quiz to unwrap a holiday message. Works on phones.">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#eaf4f7;--ink:#12324a;--card:#fff;--red:#c22f3d;--green:#1f7a55;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d2236;--ink:#eef6fa;--card:#17344f;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d2236;--ink:#eef6fa;--card:#17344f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Nunito,sans-serif;text-align:center}
+main{max-width:420px;margin:auto;padding:24px 16px}
+h1{font:700 2.3rem/1.1 'Mountains of Christmas',cursive;margin:0 0 8px}
+button{font:800 1rem Nunito,sans-serif;border:0;border-radius:12px;padding:12px 22px;background:var(--red);color:#fff;cursor:pointer}
+.opt{display:block;width:100%;margin:8px 0;background:var(--green)}
+#sky{position:relative;height:360px;background:var(--card);border-radius:16px;overflow:hidden;touch-action:manipulation}
+.gift{position:absolute;font-size:42px;background:none;padding:4px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{aspect-ratio:1;padding:0;font-size:2rem;background:var(--green)}
+.tile.up{background:var(--card)}
+.note{background:var(--card);border:3px dashed var(--red);border-radius:16px;padding:20px;white-space:pre-line}
+input{font:inherit;padding:12px;border-radius:12px;border:2px solid var(--green);width:100%;background:var(--card);color:var(--ink)}
+a{color:inherit;font-weight:800}
+:root,:root[data-theme]{--bg:#0b1f3a!important;--ink:#f4fbff!important;--card:#173a5e!important;color-scheme:dark!important}
+body{min-height:100vh;background:linear-gradient(#07142b,#1b4670) fixed}
+main{position:relative;z-index:1;padding-top:80px;padding-bottom:110px}
+.scene{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.flake{position:absolute;top:-20px;color:#fff;animation:snow linear infinite}
+@keyframes snow{to{transform:translate(30px,105vh)}}
+#sleigh{position:absolute;top:24px;left:0;font-size:30px;white-space:nowrap;animation:fly 11s linear infinite}
+@keyframes fly{from{transform:translateX(100vw)}50%{transform:translate(35vw,14px)}to{transform:translateX(-180px)}}
+#ground{position:absolute;bottom:0;left:-10%;right:-10%;height:45px;background:#f4fbff;border-radius:50% 50% 0 0}
+#trees{position:absolute;bottom:18px;width:100%;display:flex;justify-content:space-around;align-items:flex-end;font-size:44px}
+#trees span:nth-child(odd){font-size:72px}
+@media(prefers-reduced-motion:reduce){.flake{display:none}#sleigh{animation:none;left:30%}}
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true" id="scene"><div id="sleigh">🦌🦌🎅🛷</div><div id="ground"></div><div id="trees"><span>🎄</span><span>⛄</span><span>🎄</span><span>🎁</span><span>🎄</span></div></div>
+<main id="app"></main>
+<script>
+// EDIT THESE
+let NAME="";
+const WISHES=[
+"🍑 May your ass get thicker and your problems get thinner. Amen.",
+"📱 May your battery stay at 100% and your responsibilities at 0%.",
+"🍕 May you eat like royalty and gain weight only in the good places. 😏",
+"😘 May your crush text back before you embarrass yourself double texting.",
+"💸 May your salary grow faster than your appetite after midnight.",
+"🎅 May Santa ignore your search history and still put you on the nice list. 👀",
+"🍑 May your booty grow and your jeans somehow cooperate. Godspeed. 😂",
+"🏠 May your house be big enough to hide from your relatives.",
+"💰 May your bank account be as thick as your thighs.",
+"💨 May your farts be silent and your enemies take the blame.",
+"🛌 May your pillow stay cold, your food hot, and your company hotter. 😏",
+"💬 May you finally reply to that three week old text without saying 'sorry, just saw this.'",
+"🤳 May your selfies look as good as you think you look in the mirror.",
+"⏰ May your alarm shut up and your bed keep you hostage all holiday.",
+"💇 May your hairline stay loyal even when your crush doesn't. 😂",
+"😈 May your naughty list be long and your consequences nonexistent.",
+"🍷 May your drinks be strong and your hangovers weak.",
+"🔥 May your love life be spicy and your ex's Wi-Fi be slow.",
+"🫦 May your kisses be frequent and your awkward mornings few.",
+"🥂 May your biggest regret this year be saying 'just one more drink.'"
+];
+for(let i=0;i<45;i++){const f=document.createElement('span');f.className='flake';f.textContent='❄';f.style.cssText=`left:${Math.random()*100}%;font-size:${8+Math.random()*14}px;animation-duration:${6+Math.random()*8}s;animation-delay:-${Math.random()*14}s`;document.getElementById('scene').append(f)}
+const GIFT="🎁 Your gift: one treat of your choice, on me.";
+const QUIZ=[["What does Santa ride?",["A sleigh","A tuk-tuk","A jet ski"],0],["Best part of Christmas?",["Homework","Food and people","Traffic"],1],["Who deserves a gift today?",["Nobody","Only Santa","You"],2]];
+
+const app=document.getElementById('app');
+const view=(t,s,h='')=>app.innerHTML=`<h1>${t}</h1><p>${s}</p>${h}`;
+const next=(t,s,label,fn)=>{view(t,s,`<button id="go">${label}</button>`);document.getElementById('go').onclick=fn};
+
+function start(){
+  view("Ho ho, who’s there? 🎄","Type your name. Santa needs it for the paperwork.",'<form id="f"><input id="who" required maxlength="30" aria-label="Your name" placeholder="Your name"><p><button>Start the quest</button></p></form>');
+  document.getElementById('f').onsubmit=e=>{e.preventDefault();const v=document.getElementById('who').value.trim();if(!v)return;
+    app.dataset.name=v;
+    NAME=v.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+    next(`Hi ${NAME} 🎅`,"Win three little games to unlock your message and gift.","Let’s go",catchGame)};
+}
+
+function catchGame(){
+  view("Catch the gifts","Tap 10 gifts. <b id='n'>0</b> / 10",'<div id="sky"></div>');
+  const sky=document.getElementById('sky');let n=0;
+  const timer=setInterval(()=>{
+    const g=document.createElement('button');g.className='gift';g.textContent='🎁';g.setAttribute('aria-label','Catch gift');
+    g.style.left=Math.random()*80+'%';g.style.top='-60px';sky.append(g);
+    let y=-60;const fall=setInterval(()=>{y+=3;g.style.top=y+'px';if(y>360||!g.isConnected){clearInterval(fall);g.remove()}},25);
+    g.onpointerdown=g.onclick=()=>{if(!g.isConnected)return;g.remove();document.getElementById('n').textContent=++n;
+      if(n===10){clearInterval(timer);next("Caught them all! ⭐","One game down.","Next game",memory)}};
+  },650);
+}
+
+function memory(){
+  const cards=[..."🎅🎄⛄🦌🔔🍪"].flatMap(x=>[x,x]).sort(()=>Math.random()-.5);
+  view("Match the pairs","Find all six.",'<div class="grid"></div>');
+  let open=[],done=0;
+  cards.forEach(c=>{const b=document.createElement('button');b.className='tile';b.setAttribute('aria-label','Hidden card');
+    b.onclick=()=>{if(open.length>1||b.textContent)return;b.textContent=c;b.classList.add('up');open.push(b);
+      if(open.length<2)return;
+      if(open[0].textContent===c){open=[];if(++done===6)setTimeout(()=>next("All matched! ⭐","Last one.","Take the quiz",()=>quiz(0)),600)}
+      else setTimeout(()=>{open.forEach(x=>{x.textContent='';x.classList.remove('up')});open=[]},700)};
+    document.querySelector('.grid').append(b)});
+}
+
+function quiz(i){
+  if(i===QUIZ.length)return next("You did it! 🎉","Your present is ready.","Open my gift",reveal);
+  const [q,opts,a]=QUIZ[i];
+  view("Quick quiz",q,opts.map(o=>`<button class="opt">${o}</button>`).join('')+'<p id="m" role="status"></p>');
+  document.querySelectorAll('.opt').forEach((b,j)=>b.onclick=()=>j===a?quiz(i+1):document.getElementById('m').textContent="Not that one, try again.");
+}
+
+function reveal(){
+  const wish=[...WISHES].sort(()=>Math.random()-.5).slice(0,3).join('\n\n');
+  const reply=encodeURIComponent("I finished your Christmas quest! 🎄 - "+document.getElementById('app').dataset.name);
+  view("Merry Christmas! 🎉","",`<div class="note">Dear ${NAME},\n\n${wish}\n\nMerry Christmas! ❤️\n\n<b>${GIFT}</b></div><p><a href="https://wa.me/?text=${reply}" target="_blank" rel="noopener">Tell me you finished (WhatsApp)</a></p><button id="r">Play again</button>`);
+  document.getElementById('r').onclick=start}
+start();
+</script>
+</body>
+</html>
