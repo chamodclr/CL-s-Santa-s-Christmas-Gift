@@ -103,11 +103,27 @@ function quiz(i){
   document.querySelectorAll('.opt').forEach((b,j)=>b.onclick=()=>j===a?quiz(i+1):document.getElementById('m').textContent="Not that one, try again.");
 }
 
-function reveal(){
-  const wish=[...WISHES].sort(()=>Math.random()-.5).slice(0,3).join('\n\n');
-  const reply=encodeURIComponent("I finished your Christmas quest! 🎄 - "+document.getElementById('app').dataset.name);
-  view("Merry Christmas! 🎉","",`<div class="note">Dear ${NAME},\n\n${wish}\n\nMerry Christmas! ❤️\n\n<b>${GIFT}</b></div><p><a href="https://wa.me/?text=${reply}" target="_blank" rel="noopener">Tell me you finished (WhatsApp)</a></p><button id="r">Play again</button>`);
-  document.getElementById('r').onclick=start}
+function reveal() {
+  const fixedWish = "🍑🤍 May your ass get bigger & සුදු and your problems get smaller.";
+
+  const randomWishes = WISHES.slice(1)
+    .sort(() => Math.random() - 0.5)
+    .slice(0, 2);
+
+  const wish = [fixedWish, ...randomWishes].join('\n\n');
+
+  const reply = encodeURIComponent(
+    "I finished your Christmas quest! 🎄 - " + app.dataset.name
+  );
+
+  view("Merry Christmas! 🎉", "", `
+    <div class="note">Dear ${NAME},\n\n${wish}\n\nMerry Christmas! ❤️\n\n<b>${GIFT}</b></div>
+    <p><a href="https://wa.me/?text=${reply}" target="_blank" rel="noopener">Tell me you finished (WhatsApp)</a></p>
+    <button id="r">Play again</button>
+  `);
+
+  document.getElementById('r').onclick = start;
+}
 start();
 </script>
 </body>
