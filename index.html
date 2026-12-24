@@ -126,5 +126,18 @@ function reveal() {
 }
 start();
 </script>
+  <audio id="bgm" src="music.mp3" loop preload="auto"></audio>
+<button id="mute" style="position:fixed;right:12px;bottom:12px;z-index:5">🔊</button>
+<script>
+const bgm = document.getElementById('bgm'), mute = document.getElementById('mute');
+bgm.volume = 0.4;
+document.addEventListener('click', e => {
+  if (e.target !== mute && !bgm.dataset.off) bgm.play();
+});
+mute.onclick = () => {
+  if (bgm.paused) { delete bgm.dataset.off; bgm.play(); mute.textContent = '🔊'; }
+  else { bgm.dataset.off = 1; bgm.pause(); mute.textContent = '🔇'; }
+};
+</script>
 </body>
 </html>
